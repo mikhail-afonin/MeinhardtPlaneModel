@@ -2,29 +2,64 @@
 
 #include <cmath>
 #include <numbers>
+#include <stdexcept>
 
-void InitialState(const Grid2D& grid, SimulationState& state, const InitialValues& val) {
-    for (size_t i = 0; i != state.a.getColumns(); ++i) {
+void initializeState(const Grid2D& grid, SimulationState& state, const InitialValues& initial) {
+    const auto nx = grid.getNx();
+    const auto ny = grid.getNy();
 
+    const auto validSize = [nx, ny](const Field2D<double>& field) {
+        return field.getColumns() == nx + 1 &&
+               field.getRows() == ny + 1;
+    };
 
-        for (size_t j = 0; j != state.a.getRows(); ++j) {
-            const double x = static_cast<double>(i) / grid.getNx();
-            const double y = static_cast<double>(j) / grid.getNy();
+    if (!validSize(state.a) ||
+        !validSize(state.b) ||
+        !validSize(state.c)) {
+        throw std::invalid_argument("Invalid argument");
+    }
 
-            state.a(i, j) = val.a_0 +
-                            val.a_1 * std::cos(val.k_1 * std::numbers::pi * x) * std::cos(val.l_1 * std::numbers::pi * y) +
-                            val.a_2 * std::cos(val.k_2 * std::numbers::pi * x) * std::cos(val.l_2 * std::numbers::pi * y) +
-                            val.a_3 * std::cos(val.k_3 * std::numbers::pi * x) * std::cos(val.l_3 * std::numbers::pi * y);
+    // Don't allow invalid input to silently become NaN/Inf in the solver.
+    if (!std::isfinite(initial.aBase) ||
+        !std::isfinite(initial.bBase) ||
+        !std::isfinite(initial.cBase)) {
+        throw std::invalid_argument("Initial concentrations must be finite");
+    }
+    for (const CosineMode& mode : initial.modes) {
+        if (!std::isfinite(mode.amplitudeA) ||
+            !std::isfinite(mode.amplitudeB) ||
+            !std::isfinite(mode.amplitudeC)) {
+            throw std::invalid_argument("Mode amplitudes must be finite");
+        }
+    }
 
-            state.b(i, j) = val.b_0 +
-                            val.b_1 * std::cos(val.k_1 * std::numbers::pi * x) * std::cos(val.l_1 * std::numbers::pi * y) +
-                            val.b_2 * std::cos(val.k_2 * std::numbers::pi * x) * std::cos(val.l_2 * std::numbers::pi * y) +
-                            val.b_3 * std::cos(val.k_3 * std::numbers::pi * x) * std::cos(val.l_3 * std::numbers::pi * y);
+    for (std::size_t j = 0; j <= ny; ++j) {
+        const double y = static_cast<double>(j) / static_cast<double>(ny);
 
-            state.c(i, j) = val.c_0 +
-                            val.c_1 * std::cos(val.k_1 * std::numbers::pi * x) * std::cos(val.l_1 * std::numbers::pi * y) +
-                            val.c_2 * std::cos(val.k_2 * std::numbers::pi * x) * std::cos(val.l_2 * std::numbers::pi * y) +
-                            val.c_3 * std::cos(val.k_3 * std::numbers::pi * x) * std::cos(val.l_3 * std::numbers::pi * y);
+        for (std::size_t i = 0; i <= nx; ++i) {
+            const double x = static_cast<double>(i) / static_cast<double>(nx);
+
+            double a = initial.aBase;
+            double b = initial.bBase;
+            double c = initial.cBase;
+
+            for (const CosineMode& mode : initial.modes) {
+                const double shape = std::cos(static_cast<double>(mode.k) * std::numbers::pi * x) *
+                                     std::cos(static_cast<double>(mode.l) * std::numbers::pi * y);
+
+                a += mode.amplitudeA * shape;
+                b += mode.amplitudeB * shape;
+                c += mode.amplitudeC * shape;
+            }
+
+            if (!std::isfinite(a) || !std::isfinite(b) ||
+                !std::isfinite(c)) {
+                throw std::invalid_argument("Non-finite initial field");
+            }
+
+            state.a(i, j) = a;
+            state.b(i, j) = b;
+            state.c(i, j) = c;
         }
     }
 }

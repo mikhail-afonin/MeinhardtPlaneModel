@@ -4,31 +4,26 @@
 #include "grid2d.h"
 #include "simulation_state.h"
 
-struct InitialValues {
-    double a_0;
-    double a_1;
-    double a_2;
-    double a_3;
+#include <cstddef>
+#include <vector>
 
-    double b_0;
-    double b_1;
-    double b_2;
-    double b_3;
+struct CosineMode {
+    std::size_t k = 0;
+    std::size_t l = 0;
 
-    double c_0;
-    double c_1;
-    double c_2;
-    double c_3;
-
-    double k_1;
-    double k_2;
-    double k_3;
-
-    double l_1;
-    double l_2;
-    double l_3;
+    double amplitudeA = 0.;
+    double amplitudeB = 0.;
+    double amplitudeC = 0.;
 };
 
-void InitialState(const Grid2D& grid, SimulationState& state, const InitialValues& val);
+struct InitialValues {
+    double aBase = 1.;
+    double bBase = 1.;
+    double cBase = 1.;
+
+    std::vector<CosineMode> modes;
+};
+
+void initializeState(const Grid2D& grid, SimulationState& state, const InitialValues& initial);
 
 #endif // INITIAL_VALUES_H
