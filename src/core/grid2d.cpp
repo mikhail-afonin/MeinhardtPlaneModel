@@ -4,29 +4,31 @@
 #include <limits>
 #include <stdexcept>
 
-Grid2D::Grid2D(size_t nx, size_t ny, size_t m, double lx, double ly, double t) : nx_ {nx}, ny_ {ny}, m_ {m}, lx_ {lx}, ly_ {ly}, t_ {t} {
-    if (nx_ == 0 || ny_ == 0 || m_ == 0 ||
-        nx_ == std::numeric_limits<size_t>::max() ||
-        ny_ == std::numeric_limits<size_t>::max() ||
-        m_ == std::numeric_limits<size_t>::max()) {
+Grid2D::Grid2D(std::size_t nx, std::size_t ny, std::size_t m,
+               double lx, double ly, double t)
+    : nx_ {nx}, ny_ {ny}, m_ {m}, lx_ {lx}, ly_ {ly}, t_ {t} {
+    if (nx == 0 || ny == 0 || m == 0 ||
+        nx == std::numeric_limits<size_t>::max() ||
+        ny == std::numeric_limits<size_t>::max() ||
+        m == std::numeric_limits<size_t>::max()) {
         throw std::invalid_argument("Invalid argument");
     }
 
-    if (!std::isfinite(lx_) || !std::isfinite(ly_) || !std::isfinite(t_) ||
-        lx_ <= 0 || ly_ <= 0 || t_ <= 0) {
+    if (!std::isfinite(lx) || !std::isfinite(ly) || !std::isfinite(t) ||
+        lx <= 0 || ly <= 0 || t <= 0) {
         throw std::invalid_argument("Invalid argument");
     }
 }
 
-size_t Grid2D::getNx() const noexcept {
+std::size_t Grid2D::getNx() const noexcept {
     return nx_;
 }
 
-size_t Grid2D::getNy() const noexcept {
+std::size_t Grid2D::getNy() const noexcept {
     return ny_;
 }
 
-size_t Grid2D::getM() const noexcept {
+std::size_t Grid2D::getM() const noexcept {
     return m_;
 }
 

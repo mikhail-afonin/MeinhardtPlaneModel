@@ -4,16 +4,20 @@
 #include <cmath>
 #include <stdexcept>
 
-MeinhardtModel::MeinhardtModel(MeinhardtParams params) : params_ {params} {
+MeinhardtModel::MeinhardtModel(MeinhardtParams params)
+    : params_{params} {
     for (double value : {
-             params_.da, params_.db, params_.dc,
-             params_.rho_a, params_.rho_b, params_.rho_c,
-             params_.ka, params_.kb,
-             params_.sigma_a, params_.sigma_b}) {
+                         params.da, params.db, params.dc,
+                         params.rho_a, params.rho_b, params.rho_c,
+                         params.ka, params.kb}) {
 
         if (!std::isfinite(value) || value < 0.) {
             throw std::invalid_argument("Invalid argument");
         }
+    }
+
+    if (!std::isfinite(params.sigma_a) || !std::isfinite(params.sigma_b)) {
+        throw std::invalid_argument("Invalid argument");
     }
 }
 
